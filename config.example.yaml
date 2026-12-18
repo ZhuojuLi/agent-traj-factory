@@ -1,0 +1,38 @@
+# Illustrative reference configuration for Agent Trajectory Factory.
+# NOTE: All values below are neutral illustrative defaults for offline reproduction
+# and testing, not production training hyperparameters.
+
+mine:
+  workers: 2
+  rules_path: null
+
+judge:
+  mode: mock
+  api_base: "http://localhost:8000/v1"
+  model: "judge-model-example"
+  api_key_env: "TRAJFACTORY_JUDGE_API_KEY"
+  timeout_s: 30.0
+  votes: 3
+  position_swap: true
+  max_reasoning_chars: 12000
+  max_stalled_edits: 3
+
+window:
+  window_tokens: 4096
+  keep_recent_transactions: 3
+  fold_head_chars: 240
+  fold_tail_chars: 240
+  max_diag_lines: 12
+
+split:
+  val_ratio: 0.1
+  seed: 42
+  ngram_size: 13
+  jaccard_threshold: 0.80
+
+weight:
+  tiers: [0.5, 1.0, 1.5]
+  quantile_edges: [0.33, 0.67]
+  w_min: 0.25
+  cap: 2.0
+  ridge_lambda: 1.0e-6

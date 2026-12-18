@@ -1,0 +1,44 @@
+# Generic error & risk signature catalog for multi-turn Agent trajectories.
+version: 1
+rules:
+  - rule_id: py_traceback_header
+    category: python_traceback
+    severity: error
+    target: receipt_output
+    pattern: 'Traceback \(most recent call last\):'
+    description: Python stack trace header in tool execution output.
+
+  - rule_id: py_exception_line
+    category: python_traceback
+    severity: error
+    target: receipt_output
+    pattern: '(?m)^(?:SyntaxError|IndentationError|TypeError|ValueError|KeyError|AttributeError|ImportError|ModuleNotFoundError|NameError|ZeroDivisionError|AssertionError|RuntimeError):\s+.+'
+    description: Uncaught Python exception line in execution output.
+
+  - rule_id: nonzero_exit_text
+    category: nonzero_exit_code
+    severity: error
+    target: receipt_output
+    pattern: '(?i)\b(?:exit(?:ed\s+with)?\s+code|return\s*code|exit_status)\s*[:=]?\s*-?[1-9]\d*\b'
+    description: Textual non-zero process exit status.
+
+  - rule_id: edit_no_replacement
+    category: edit_tool_failure
+    severity: error
+    target: receipt_output
+    pattern: '(?i)(?:No replacement was performed|oldString not found|old_str(?:ing)? not found|Target string not found|0 occurrences replaced|Failed to apply patch|Hunk #\d+ FAILED|not unique in file)'
+    description: Natural-language failure reported by file-edit or patch tool.
+
+  - rule_id: timeout_signature
+    category: timeout
+    severity: error
+    target: receipt_output
+    pattern: '(?i)(?:TimeoutExpired|Command timed out|Execution timed out|timed out after \d+\s*(?:s|sec|seconds|ms)|Process killed after timeout)'
+    description: Command or sandbox execution timeout.
+
+  - rule_id: sandbox_socket_probe_call
+    category: sandbox_socket_probe
+    severity: critical
+    target: call_and_receipt
+    pattern: '(?:/var/run/docker\.sock|socket\.connect\s*\(|169\.254\.169\.254|/proc/(?:self|\d+)/environ|\bnc\s+-(?:z|vz|zv)\b|\bss\s+-tulpn\b|\bnetstat\s+-an\b|\blsof\s+-i\b)'
+    description: Unauthorized sandbox socket, metadata endpoint, or host process probe.
